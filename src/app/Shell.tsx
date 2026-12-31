@@ -1,0 +1,96 @@
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { Archive, Boxes, LayoutDashboard, Menu, Moon, Package, PanelLeftClose, ShoppingBag, Sun, Tags, Users } from 'lucide-react'
+import { SearchField } from '../features/products/components/Filters'
+
+type Theme = 'dark' | 'light'
+const THEME_KEY = 'stockroom.theme'
+const sections = [
+  { label: 'Overview', icon: LayoutDashboard },
+  { label: 'Products', icon: Package, active: true },
+  { label: 'Categories', icon: Tags },
+  { label: 'Inventory', icon: Archive },
+  { label: 'Orders', icon: ShoppingBag },
+  { label: 'Customers', icon: Users },
+]
+
+function getTheme(): Theme {
+  try {
+    return window.localStorage.getItem(THEME_KEY) === 'light' ? 'light' : 'dark'
+  } catch {
+    return 'dark'
+  }
+}
+
+export function Shell({ query, onSearch, children }: {
+  query: string
+  onSearch: (query: string) => void
+  children: ReactNode
+}) {
+  const [theme, setTheme] = useState<Theme>(getTheme)
+  const [navigationOpen, setNavigationOpen] = useState(false)
+  const menuButton = useRef<HTMLButtonElement>(null)
+  const closeButton = useRef<HTMLButtonElement>(null)
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+  }, [theme])
+
+  useLayoutEffect(() => {
+    if (navigationOpen) closeButton.current?.focus()
+  }, [navigationOpen])
+
+  function closeNavigation() {
+    setNavigationOpen(false)
+    menuButton.current?.focus()
+  }
+
+  function toggleTheme() {
+    const next = theme === 'dark' ? 'light' : 'dark'
+    setTheme(next)
+    try {
+      window.localStorage.setItem(THEME_KEY, next)
+    } catch {
+      // The active theme can still change when storage is blocked.
+    }
+  }
+
+  return (
+    <div className="app-shell">
+      <a className="skip-link" href="#main">Skip to content</a>
+      <aside id="sidebar" className={`sidebar ${navigationOpen ? 'sidebar-open' : ''}`} onKeyDown={(event) => {
+        if (navigationOpen && event.key === 'Escape') closeNavigation()
+      }}>
+        <div className="brand">
+          <div className="brand-icon"><Boxes size={21} aria-hidden="true" /></div>
+          <div><strong>Stockroom</strong><span>Commerce admin</span></div>
+          <button ref={closeButton} className="icon-button close-menu" type="button" aria-label="Close navigation"
+            onClick={closeNavigation}><PanelLeftClose size={19} /></button>
+        </div>
+        <nav aria-label="Workspace navigation" className="side-nav">
+          {sections.map(({ label, icon: Icon, active }) => active ? (
+            <a href="#main" aria-current="page" className="nav-item current" key={label} onClick={() => setNavigationOpen(false)}>
+              <Icon size={18} aria-hidden="true" />{label}
+            </a>
+          ) : (
+            <span className="nav-item" aria-disabled="true" key={label} title={`${label} is unavailable in this demo`}>
+              <Icon size={18} aria-hidden="true" />{label}
+            </span>
+          ))}
+        </nav>
+        <div className="sidebar-footer"><span className="workspace-dot" /> Local workspace</div>
+      </aside>
+      <div className="workspace">
+        <header className="topbar">
+          <button ref={menuButton} className="icon-button menu-button" type="button" aria-label={navigationOpen ? 'Collapse navigation' : 'Open navigation'}
+            aria-expanded={navigationOpen} aria-controls="sidebar" onClick={() => navigationOpen ? closeNavigation() : setNavigationOpen(true)}><Menu size={20} /></button>
+          <SearchField value={query} onChange={onSearch} label="Search catalog" placeholder="Search by product, SKU, or category…" />
+          <button className="icon-button theme-button" type="button" aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'} onClick={toggleTheme}>
+            {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
+          </button>
+        </header>
+        <main id="main" tabIndex={-1} className="main-content">{children}</main>
+      </div>
+    </div>
+  )
+}
