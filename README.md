@@ -1,6 +1,6 @@
 # Stockroom
 
-Stockroom is an e-commerce administration dashboard for managing products and monitoring inventory. The demo starts with 24 products and supports dark and light modes.
+Stockroom is an e-commerce administration dashboard for managing products, inventory, and fictional customer records. The demo starts with 24 products and 5 customers and supports dark and light modes.
 
 ## Run locally
 
@@ -22,11 +22,12 @@ npm test
 npm run build
 ```
 
-The lint command uses TypeScript's unused-local and unused-parameter checks. The catalog tests cover inventory status, summary counts, filtering and sorting, pagination, and input validation.
+The lint command uses TypeScript's unused-local and unused-parameter checks. Tests cover catalog rules, customer validation and search, and customer storage.
 
 ## Data and project layout
 
-- Catalog changes and the theme choice are stored in local storage for the current browser and site origin. To reset the demo, remove `stockroom.catalog.v1` and `stockroom.theme` from the site's storage and reload.
+- Products, customers, and the theme choice are stored in local storage for the current browser and site origin. To reset them, remove `stockroom.catalog.v1`, `stockroom.customers.v1`, and `stockroom.theme` from the site's storage and reload.
+- The Customers section supports adding, editing, and deleting fictional business records with a demo address, payment terms, and an INR credit limit. Use fictional details when entering records.
 - The stock threshold is configured by `LOW_STOCK_THRESHOLD` in the catalog model. It defaults to 25 units. Zero is out of stock, 1–25 is low stock, and 26 or more is in stock.
 - Product thumbnails live in `public/images/products/`. The optional image field accepts paths in that directory.
-- `src/app/` contains the application shell, `src/features/` contains product and dashboard modules, and `src/shared/` contains shared UI and theme styles.
+- `src/app/` contains the application shell, `src/features/` contains product, dashboard, and customer modules, and `src/shared/` contains shared UI and theme styles.

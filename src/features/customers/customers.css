@@ -1,0 +1,16 @@
+.customers-panel { overflow: hidden; }
+.customers-toolbar { padding: 15px 17px; }
+.customers-table { min-width: 630px; }
+.customers-table th:first-child { padding-left: 17px; }
+.customers-table tbody tr { height: 66px; }
+.customers-table tbody th { max-width: 190px; white-space: normal; overflow-wrap: anywhere; }
+.customers-table .customer-address { max-width: 275px; white-space: pre-line; overflow-wrap: anywhere; color: var(--muted); line-height: 1.45; }
+.customer-term {
+  display: inline-block;
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--surface-raised);
+  color: var(--muted);
+  font-size: 11px;
+}

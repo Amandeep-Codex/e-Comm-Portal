@@ -1,17 +1,6 @@
-import { ArrowDownUp, ChevronDown, Search } from 'lucide-react'
+import { ArrowDownUp, ChevronDown } from 'lucide-react'
+import { SearchField } from '../../../shared/components/SearchField'
 import { CATEGORIES, STOCK_STATUSES, type CatalogFilters } from '../model/catalog'
-
-export function SearchField({ value, onChange, label, placeholder }: {
-  value: string
-  onChange: (value: string) => void
-  label: string
-  placeholder: string
-}) {
-  return <div className="search-field">
-    <Search size={17} aria-hidden="true" />
-    <input type="search" aria-label={label} placeholder={placeholder} value={value} onChange={(event) => onChange(event.target.value)} />
-  </div>
-}
 
 export function Filters({ filters, onChange }: {
   filters: CatalogFilters

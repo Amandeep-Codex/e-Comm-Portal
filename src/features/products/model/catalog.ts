@@ -1,3 +1,7 @@
+import { moneyInputValue, parseInr } from '../../../shared/money.ts'
+
+export { formatInr as formatPrice } from '../../../shared/money.ts'
+
 export const CATEGORIES = ['Electronics', 'Fashion', 'Home & Living', 'Beauty & Health', 'Sports', 'Others'] as const
 export const STOCK_STATUSES = ['In Stock', 'Low Stock', 'Out of Stock'] as const
 export const LOW_STOCK_THRESHOLD = 25
@@ -36,14 +40,7 @@ export interface CatalogFilters {
 
 export const DEFAULT_FILTERS: CatalogFilters = { query: '', category: '', status: '', sort: 'newest' }
 
-const inr = new Intl.NumberFormat('en-IN', {
-  style: 'currency', currency: 'INR', minimumFractionDigits: 0, maximumFractionDigits: 2,
-})
 const productNames = new Intl.Collator('en-IN', { sensitivity: 'base' })
-
-export function formatPrice(paise: number) {
-  return inr.format(paise / 100)
-}
 
 export function stockStatus(quantity: number, threshold = LOW_STOCK_THRESHOLD): StockStatus {
   if (quantity === 0) return 'Out of Stock'
@@ -91,7 +88,7 @@ export function paginate(products: Product[], requestedPage: number) {
 export function productFormFields(product?: Product): ProductFormFields {
   return {
     name: product?.name ?? '', sku: product?.sku ?? '', category: product?.category ?? '',
-    price: product ? (product.pricePaise / 100).toFixed(2) : '',
+    price: product ? moneyInputValue(product.pricePaise) : '',
     quantity: product ? String(product.quantity) : '', imagePath: product?.imagePath ?? '',
   }
 }
@@ -104,8 +101,7 @@ export function validateProduct(fields: ProductFormFields, products: Product[], 
   const sku = normalizeSku(fields.sku)
   const category = CATEGORIES.find((value) => value === fields.category)
   const imagePath = fields.imagePath.trim()
-  const priceParts = /^(\d+)(?:\.(\d{1,2}))?$/.exec(fields.price.trim())
-  const pricePaise = priceParts ? Number(priceParts[1]) * 100 + Number((priceParts[2] ?? '').padEnd(2, '0')) : NaN
+  const pricePaise = parseInr(fields.price)
   const quantityInput = fields.quantity.trim()
   const quantity = /^\d+$/.test(quantityInput) ? Number(quantityInput) : NaN
   if (!name) errors.name = 'Enter a product name.'
@@ -114,11 +110,11 @@ export function validateProduct(fields: ProductFormFields, products: Product[], 
     errors.sku = 'This SKU is already in use.'
   }
   if (!category) errors.category = 'Choose a category.'
-  if (!Number.isSafeInteger(pricePaise)) errors.price = 'Enter a nonnegative price with up to two decimal places.'
+  if (pricePaise === null) errors.price = 'Enter a nonnegative price with up to two decimal places.'
   if (!Number.isSafeInteger(quantity)) errors.quantity = 'Enter a nonnegative whole number.'
   if (imagePath && !/^\/images\/products\/[a-z\d_-]+\.(?:jpe?g|png|webp|avif)$/i.test(imagePath)) {
     errors.imagePath = 'Enter a local path such as /images/products/lamp.jpg.'
   }
-  if (!category || Object.keys(errors).length) return { errors, product: null }
+  if (!category || pricePaise === null || Object.keys(errors).length) return { errors, product: null }
   return { errors, product: { name, sku, category, pricePaise, quantity, imagePath: imagePath || undefined } }
 }

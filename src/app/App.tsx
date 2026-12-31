@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Plus } from 'lucide-react'
+import { CustomersPage } from '../features/customers/CustomersPage'
 import { InventoryOverview } from '../features/dashboard/components/InventoryOverview'
 import { Filters } from '../features/products/components/Filters'
 import { ProductForm } from '../features/products/components/ProductForm'
@@ -10,11 +11,17 @@ import {
   type CatalogFilters, type Product, type ProductFormFields,
 } from '../features/products/model/catalog'
 import { Modal } from '../shared/components/Modal'
-import { Shell } from './Shell'
+import { Shell, type WorkspaceSection } from './Shell'
 
 type Dialog = { type: 'form'; product?: Product } | { type: 'delete'; product: Product } | null
 
+function getSection(): WorkspaceSection {
+  return window.location.hash === '#customers' ? 'customers' : 'products'
+}
+
 export function App() {
+  const [section, setSection] = useState(getSection)
+  const [customerQuery, setCustomerQuery] = useState('')
   const [initial] = useState(loadCatalog)
   const [products, setProducts] = useState(initial.products)
   const [catalogError, setCatalogError] = useState(initial.error)
@@ -26,6 +33,20 @@ export function App() {
   const [feedback, setFeedback] = useState('')
   const filtered = filterCatalog(products, filters)
   const paginated = paginate(filtered, page)
+
+  useEffect(() => {
+    function updateSection() {
+      setSection(getSection())
+      setDialog(null)
+    }
+    window.addEventListener('hashchange', updateSection)
+    return () => window.removeEventListener('hashchange', updateSection)
+  }, [])
+
+  useEffect(() => {
+    document.title = section === 'customers' ? 'Customers | Stockroom' : 'Products | Stockroom'
+    window.scrollTo(0, 0)
+  }, [section])
 
   function changeFilters(change: Partial<CatalogFilters>) {
     setFilters((current) => ({ ...current, ...change }))
@@ -87,8 +108,14 @@ export function App() {
     if (!message && selection.has(product.id)) toggleRow(product.id)
   }
 
+  if (section === 'customers') {
+    return <Shell section={section} query={customerQuery} onSearch={setCustomerQuery}>
+      <CustomersPage query={customerQuery} onClearSearch={() => setCustomerQuery('')} />
+    </Shell>
+  }
+
   return (
-    <Shell query={filters.query} onSearch={(query) => changeFilters({ query })}>
+    <Shell section={section} query={filters.query} onSearch={(query) => changeFilters({ query })}>
       <div className="page-heading">
         <div><h1>Products dashboard</h1><p>Manage your product catalog and monitor stock levels.</p></div>
         <button className="button primary add-button" type="button" onClick={() => setDialog({ type: 'form' })}>
