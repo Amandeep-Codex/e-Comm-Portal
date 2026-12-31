@@ -26,13 +26,14 @@ export function CustomerTable({ rows, searching, onClearSearch, onEdit, onDelete
       <table className="customers-table">
         <thead>
           <tr>
-            <th scope="col">Customer</th><th scope="col">Demo address</th><th scope="col">Payment terms</th>
+            <th scope="col">Customer ID</th><th scope="col">Customer</th><th scope="col">Demo address</th><th scope="col">Payment terms</th>
             <th scope="col">Credit limit</th><th scope="col" className="action-cell">Actions</th>
           </tr>
         </thead>
         <tbody>
           {rows.map((customer) => (
             <tr key={customer.id}>
+              <td className="numeric">{customer.id}</td>
               <th scope="row">{customer.name}</th>
               <td className="customer-address">{customer.address}</td>
               <td><span className="customer-term">{customer.paymentTerm}</span></td>

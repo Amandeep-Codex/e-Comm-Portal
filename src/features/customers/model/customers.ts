@@ -3,6 +3,7 @@ import { moneyInputValue, parseInr } from '../../../shared/money.ts'
 export const PAYMENT_TERMS = ['Due on receipt', 'Net 15', 'Net 30', 'Net 45', 'Net 60'] as const
 export const NAME_LIMIT = 80
 export const ADDRESS_LIMIT = 240
+export const FIRST_CUSTOMER_NUMBER = 1001
 
 export type PaymentTerm = typeof PAYMENT_TERMS[number]
 
@@ -22,6 +23,16 @@ export interface CustomerFields {
 }
 
 export type CustomerErrors = Partial<Record<keyof CustomerFields, string>>
+
+export function customerIdFor(number: number) {
+  return `CUST-${number}`
+}
+
+export function customerNumberFromId(id: string) {
+  const match = /^CUST-([1-9]\d*)$/.exec(id)
+  const number = Number(match?.[1])
+  return Number.isSafeInteger(number) && number >= FIRST_CUSTOMER_NUMBER ? number : null
+}
 
 export function customerFormFields(customer?: Customer): CustomerFields {
   return {
@@ -50,6 +61,6 @@ export function validateCustomer(fields: CustomerFields) {
 
 export function filterCustomers(customers: Customer[], query: string) {
   const search = query.trim().toLowerCase()
-  return customers.filter(({ name, address, paymentTerm }) =>
-    [name, address, paymentTerm].some((value) => value.toLowerCase().includes(search)))
+  return customers.filter(({ id, name, address, paymentTerm }) =>
+    [id, name, address, paymentTerm].some((value) => value.toLowerCase().includes(search)))
 }

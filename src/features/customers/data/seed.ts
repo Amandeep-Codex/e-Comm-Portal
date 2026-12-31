@@ -1,6 +1,6 @@
-import type { Customer } from '../model/customers.ts'
+import { FIRST_CUSTOMER_NUMBER, customerIdFor, type Customer } from '../model/customers.ts'
 
-export const seedCustomers: Customer[] = [
+const examples: Customer[] = [
   {
     id: 'demo-maple', name: 'Demo Maple Retail',
     address: '14 Sample Market Lane\nDemo City 000101', paymentTerm: 'Net 30', creditLimitPaise: 5_000_000,
@@ -22,3 +22,9 @@ export const seedCustomers: Customer[] = [
     address: '6 Test Orbit Square\nDemo City 000105', paymentTerm: 'Net 60', creditLimitPaise: 15_000_000,
   },
 ]
+
+export const seedCustomers = examples.map((customer, index) => ({
+  ...customer, id: customerIdFor(FIRST_CUSTOMER_NUMBER + index),
+}))
+
+export const seedCustomerLegacyIds = Object.fromEntries(examples.map(({ id }, index) => [id, seedCustomers[index].id]))

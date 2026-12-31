@@ -3,16 +3,21 @@ import { Archive, Boxes, LayoutDashboard, Menu, Moon, Package, PanelLeftClose, S
 import { SearchField } from '../shared/components/SearchField'
 
 type Theme = 'dark' | 'light'
-export type WorkspaceSection = 'products' | 'customers'
+export type WorkspaceSection = 'products' | 'customers' | 'orders'
 const THEME_KEY = 'stockroom.theme'
 const sections = [
   { label: 'Overview', icon: LayoutDashboard },
   { label: 'Products', icon: Package, view: 'products' },
   { label: 'Categories', icon: Tags },
   { label: 'Inventory', icon: Archive },
-  { label: 'Orders', icon: ShoppingBag },
+  { label: 'Orders', icon: ShoppingBag, view: 'orders' },
   { label: 'Customers', icon: Users, view: 'customers' },
 ] as const
+const sectionSearch = {
+  products: { label: 'Search catalog', placeholder: 'Search by product, SKU, or category…' },
+  customers: { label: 'Search customers', placeholder: 'Search by name, customer ID, address, or terms…' },
+  orders: { label: 'Search orders', placeholder: 'Search by order, customer name or ID, or product…' },
+}
 
 function getTheme(): Theme {
   try {
@@ -99,9 +104,7 @@ export function Shell({ section, query, onSearch, children }: {
         <header className="topbar">
           <button ref={menuButton} className="icon-button menu-button" type="button" aria-label={navigationOpen ? 'Collapse navigation' : 'Open navigation'}
             aria-expanded={navigationOpen} aria-controls="sidebar" onClick={() => navigationOpen ? closeNavigation() : setNavigationOpen(true)}><Menu size={20} /></button>
-          <SearchField value={query} onChange={onSearch}
-            label={section === 'customers' ? 'Search customers' : 'Search catalog'}
-            placeholder={section === 'customers' ? 'Search by customer, address, or terms…' : 'Search by product, SKU, or category…'} />
+          <SearchField value={query} onChange={onSearch} {...sectionSearch[section]} />
           <button className="icon-button theme-button" type="button" aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
             title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'} onClick={toggleTheme}>
             {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}

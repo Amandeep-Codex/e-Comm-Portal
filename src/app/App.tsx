@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Plus } from 'lucide-react'
 import { CustomersPage } from '../features/customers/CustomersPage'
 import { InventoryOverview } from '../features/dashboard/components/InventoryOverview'
+import { OrdersPage } from '../features/orders/OrdersPage'
 import { Filters } from '../features/products/components/Filters'
 import { ProductForm } from '../features/products/components/ProductForm'
 import { Pagination, ProductTable } from '../features/products/components/ProductTable'
@@ -16,12 +17,17 @@ import { Shell, type WorkspaceSection } from './Shell'
 type Dialog = { type: 'form'; product?: Product } | { type: 'delete'; product: Product } | null
 
 function getSection(): WorkspaceSection {
-  return window.location.hash === '#customers' ? 'customers' : 'products'
+  if (window.location.hash === '#customers') return 'customers'
+  if (window.location.hash === '#orders') return 'orders'
+  return 'products'
 }
+
+const sectionTitles: Record<WorkspaceSection, string> = { customers: 'Customers', orders: 'Orders', products: 'Products' }
 
 export function App() {
   const [section, setSection] = useState(getSection)
   const [customerQuery, setCustomerQuery] = useState('')
+  const [orderQuery, setOrderQuery] = useState('')
   const [initial] = useState(loadCatalog)
   const [products, setProducts] = useState(initial.products)
   const [catalogError, setCatalogError] = useState(initial.error)
@@ -44,7 +50,7 @@ export function App() {
   }, [])
 
   useEffect(() => {
-    document.title = section === 'customers' ? 'Customers | Stockroom' : 'Products | Stockroom'
+    document.title = `${sectionTitles[section]} | Stockroom`
     window.scrollTo(0, 0)
   }, [section])
 
@@ -106,6 +112,12 @@ export function App() {
     const message = commit(products.filter((item) => item.id !== product.id), `${product.name} deleted.`)
     setDeleteError(message)
     if (!message && selection.has(product.id)) toggleRow(product.id)
+  }
+
+  if (section === 'orders') {
+    return <Shell section={section} query={orderQuery} onSearch={setOrderQuery}>
+      <OrdersPage products={products} query={orderQuery} onClearSearch={() => setOrderQuery('')} />
+    </Shell>
   }
 
   if (section === 'customers') {

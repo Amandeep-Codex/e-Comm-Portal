@@ -3,7 +3,7 @@ import { Plus } from 'lucide-react'
 import { Modal } from '../../shared/components/Modal'
 import { CustomerForm } from './components/CustomerForm'
 import { CustomerTable } from './components/CustomerTable'
-import { loadCustomers, saveCustomers } from './data/storage'
+import { addCustomer, loadCustomers, saveCustomers, type CustomerDirectory } from './data/storage'
 import { filterCustomers, validateCustomer, type Customer, type CustomerFields } from './model/customers'
 import './customers.css'
 
@@ -16,13 +16,14 @@ export function CustomersPage({ query, onClearSearch }: { query: string; onClear
   const [feedback, setFeedback] = useState('')
   const rows = filterCustomers(state.customers, query)
 
-  function commit(customers: Customer[], message: string) {
+  function commit(update: (directory: CustomerDirectory) => CustomerDirectory, message: string) {
     try {
-      saveCustomers(customers)
+      const directory = update(loadCustomers())
+      saveCustomers(directory)
+      setState({ ...directory, error: '' })
     } catch {
       return 'Customer changes could not be saved. Check browser storage and try again.'
     }
-    setState({ customers, error: '' })
     setFeedback(message)
     setDialog(null)
     return ''
@@ -31,15 +32,18 @@ export function CustomersPage({ query, onClearSearch }: { query: string; onClear
   function save(fields: CustomerFields, existing?: Customer) {
     const result = validateCustomer(fields)
     if (!result.customer) return { errors: result.errors }
-    const updated: Customer = { ...result.customer, id: existing?.id ?? window.crypto.randomUUID() }
-    const customers = existing
-      ? state.customers.map((customer) => customer.id === existing.id ? updated : customer)
-      : [updated, ...state.customers]
-    return { message: commit(customers, `${updated.name} ${existing ? 'updated' : 'added'}.`) }
+    const data = result.customer
+    const message = commit((directory) => existing ? {
+      ...directory,
+      customers: directory.customers.map((customer) => customer.id === existing.id ? { ...data, id: existing.id } : customer),
+    } : addCustomer(directory, data), `${data.name} ${existing ? 'updated' : 'added'}.`)
+    return { message }
   }
 
   function confirmDelete(customer: Customer) {
-    setDeleteError(commit(state.customers.filter((item) => item.id !== customer.id), `${customer.name} deleted.`))
+    setDeleteError(commit((directory) => ({
+      ...directory, customers: directory.customers.filter((item) => item.id !== customer.id),
+    }), `${customer.name} deleted.`))
   }
 
   return (

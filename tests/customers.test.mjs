@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { CUSTOMER_KEY, loadCustomers, saveCustomers } from '../src/features/customers/data/storage.ts'
+import { CUSTOMER_KEY, addCustomer, loadCustomers, saveCustomers } from '../src/features/customers/data/storage.ts'
 import { seedCustomers } from '../src/features/customers/data/seed.ts'
 import { PAYMENT_TERMS, customerFormFields, filterCustomers, validateCustomer } from '../src/features/customers/model/customers.ts'
 import { formatInr, moneyInputValue, parseInr } from '../src/shared/money.ts'
@@ -8,8 +8,9 @@ import { formatInr, moneyInputValue, parseInr } from '../src/shared/money.ts'
 test('preloads fictional customers with searchable addresses and payment terms', () => {
   assert.equal(seedCustomers.length, 5)
   assert.deepEqual(new Set(seedCustomers.map(({ paymentTerm }) => paymentTerm)), new Set(PAYMENT_TERMS))
-  assert.deepEqual(filterCustomers(seedCustomers, '  sample town ').map(({ id }) => id), ['demo-pine', 'demo-summit'])
-  assert.equal(filterCustomers(seedCustomers, 'net 30')[0]?.id, 'demo-maple')
+  assert.deepEqual(filterCustomers(seedCustomers, '  sample town ').map(({ id }) => id), ['CUST-1003', 'CUST-1004'])
+  assert.equal(filterCustomers(seedCustomers, 'net 30')[0]?.id, 'CUST-1001')
+  assert.equal(filterCustomers(seedCustomers, 'cust-1005')[0]?.name, 'Demo Orbit Outlets')
 })
 
 test('validates payment terms and stores exact nonnegative INR credit limits', () => {
@@ -30,15 +31,35 @@ test('validates payment terms and stores exact nonnegative INR credit limits', (
 test('persists edits, preserves an empty directory, and leaves catalog storage alone', () => {
   const values = new Map([['stockroom.catalog.v1', 'product-data']])
   const storage = { getItem: (key) => values.get(key) ?? null, setItem: (key, value) => values.set(key, value) }
-  assert.deepEqual(loadCustomers(storage).customers, seedCustomers)
+  const directory = loadCustomers(storage)
+  assert.deepEqual(directory.customers, seedCustomers)
   const updated = [{ ...seedCustomers[0], paymentTerm: 'Net 60', creditLimitPaise: 0 }]
-  saveCustomers(updated, storage)
-  assert.deepEqual(loadCustomers(storage), { customers: updated, error: '' })
+  saveCustomers({ ...directory, customers: updated }, storage)
+  assert.deepEqual(loadCustomers(storage).customers, updated)
   assert.equal(values.get('stockroom.catalog.v1'), 'product-data')
 
-  saveCustomers([], storage)
-  assert.deepEqual(loadCustomers(storage), { customers: [], error: '' })
+  saveCustomers({ ...directory, customers: [] }, storage)
+  assert.deepEqual(loadCustomers(storage).customers, [])
 
   values.set(CUSTOMER_KEY, '{')
   assert.ok(loadCustomers(storage).error)
+})
+
+test('backfills old IDs and keeps increasing the sequence after deletion and reload', () => {
+  const existing = { ...seedCustomers[0], id: 'demo-maple' }
+  const older = { ...existing, id: 'old-uuid' }
+  const newer = { ...existing, id: 'new-uuid' }
+  let stored = JSON.stringify([newer, older, existing])
+  const storage = { getItem: () => stored, setItem: (_, value) => { stored = value } }
+  const directory = loadCustomers(storage)
+  assert.deepEqual(directory.customers.map(({ id }) => id), ['CUST-1007', 'CUST-1006', 'CUST-1001'])
+  assert.equal(directory.legacyIds['old-uuid'], 'CUST-1006')
+
+  const created = addCustomer(directory, existing)
+  assert.equal(created.customers[0].id, 'CUST-1008')
+  saveCustomers({ ...created, customers: [] }, storage)
+
+  const reloaded = loadCustomers(storage)
+  assert.equal(reloaded.legacyIds['old-uuid'], 'CUST-1006')
+  assert.equal(addCustomer(reloaded, existing).customers[0].id, 'CUST-1009')
 })
