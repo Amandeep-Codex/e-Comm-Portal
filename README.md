@@ -26,6 +26,7 @@ The lint command uses TypeScript's unused-local and unused-parameter checks. Tes
 
 ## Data and project layout
 
+- Overview shows recent orders, order status counts, and inventory health. Order value includes product discounts and excludes cancelled orders.
 - Products, customers, orders, and the theme choice are stored in local storage for the current browser and site origin. To reset them, remove `stockroom.catalog.v1`, `stockroom.customers.v1`, `stockroom.orders.v1`, and `stockroom.theme` from the site's storage and reload.
 - The Customers section supports adding, editing, and deleting fictional business records with a demo address, payment terms, and an INR credit limit. Use fictional details when entering records.
 - Customers receive sequential IDs starting at `CUST-1001`. Orders use those IDs and display them alongside customer names. Existing records with a matching customer are linked to the generated ID when loaded.

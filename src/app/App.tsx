@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Plus } from 'lucide-react'
 import { CustomersPage } from '../features/customers/CustomersPage'
 import { InventoryOverview } from '../features/dashboard/components/InventoryOverview'
+import { OverviewPage } from '../features/dashboard/OverviewPage'
 import { OrdersPage } from '../features/orders/OrdersPage'
 import { Filters } from '../features/products/components/Filters'
 import { ProductForm } from '../features/products/components/ProductForm'
@@ -17,12 +18,13 @@ import { Shell, type WorkspaceSection } from './Shell'
 type Dialog = { type: 'form'; product?: Product } | { type: 'delete'; product: Product } | null
 
 function getSection(): WorkspaceSection {
+  if (window.location.hash === '#overview') return 'overview'
   if (window.location.hash === '#customers') return 'customers'
   if (window.location.hash === '#orders') return 'orders'
   return 'products'
 }
 
-const sectionTitles: Record<WorkspaceSection, string> = { customers: 'Customers', orders: 'Orders', products: 'Products' }
+const sectionTitles: Record<WorkspaceSection, string> = { overview: 'Overview', customers: 'Customers', orders: 'Orders', products: 'Products' }
 
 export function App() {
   const [section, setSection] = useState(getSection)
@@ -112,6 +114,10 @@ export function App() {
     const message = commit(products.filter((item) => item.id !== product.id), `${product.name} deleted.`)
     setDeleteError(message)
     if (!message && selection.has(product.id)) toggleRow(product.id)
+  }
+
+  if (section === 'overview') {
+    return <Shell section={section}><OverviewPage products={products} catalogError={catalogError} /></Shell>
   }
 
   if (section === 'orders') {

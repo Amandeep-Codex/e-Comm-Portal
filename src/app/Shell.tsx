@@ -3,10 +3,10 @@ import { Archive, Boxes, LayoutDashboard, Menu, Moon, Package, PanelLeftClose, S
 import { SearchField } from '../shared/components/SearchField'
 
 type Theme = 'dark' | 'light'
-export type WorkspaceSection = 'products' | 'customers' | 'orders'
+export type WorkspaceSection = 'overview' | 'products' | 'customers' | 'orders'
 const THEME_KEY = 'stockroom.theme'
 const sections = [
-  { label: 'Overview', icon: LayoutDashboard },
+  { label: 'Overview', icon: LayoutDashboard, view: 'overview' },
   { label: 'Products', icon: Package, view: 'products' },
   { label: 'Categories', icon: Tags },
   { label: 'Inventory', icon: Archive },
@@ -27,12 +27,12 @@ function getTheme(): Theme {
   }
 }
 
-export function Shell({ section, query, onSearch, children }: {
-  section: WorkspaceSection
-  query: string
-  onSearch: (query: string) => void
-  children: ReactNode
-}) {
+type ShellProps = { children: ReactNode } & (
+  | { section: 'overview'; query?: never; onSearch?: never }
+  | { section: Exclude<WorkspaceSection, 'overview'>; query: string; onSearch: (query: string) => void }
+)
+
+export function Shell({ section, query, onSearch, children }: ShellProps) {
   const [theme, setTheme] = useState<Theme>(getTheme)
   const [navigationOpen, setNavigationOpen] = useState(false)
   const menuButton = useRef<HTMLButtonElement>(null)
@@ -104,7 +104,7 @@ export function Shell({ section, query, onSearch, children }: {
         <header className="topbar">
           <button ref={menuButton} className="icon-button menu-button" type="button" aria-label={navigationOpen ? 'Collapse navigation' : 'Open navigation'}
             aria-expanded={navigationOpen} aria-controls="sidebar" onClick={() => navigationOpen ? closeNavigation() : setNavigationOpen(true)}><Menu size={20} /></button>
-          <SearchField value={query} onChange={onSearch} {...sectionSearch[section]} />
+          {section !== 'overview' && <SearchField value={query} onChange={onSearch} {...sectionSearch[section]} />}
           <button className="icon-button theme-button" type="button" aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
             title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'} onClick={toggleTheme}>
             {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}

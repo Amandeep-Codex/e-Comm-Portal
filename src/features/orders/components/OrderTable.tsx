@@ -1,11 +1,7 @@
 import { PackageSearch, Pencil, Trash2 } from 'lucide-react'
 import { formatInr } from '../../../shared/money'
-import { orderAmounts, type Order, type OrderStatus } from '../model/orders'
-
-const date = new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium' })
-const statusTone: Record<OrderStatus, string> = {
-  Pending: 'low', Processing: 'total', Shipped: 'total', Delivered: 'available', Cancelled: 'unavailable',
-}
+import { orderAmounts, type Order } from '../model/orders'
+import { formatOrderDate, OrderStatusBadge } from './OrderStatusBadge'
 
 interface OrderTableProps {
   rows: Order[]
@@ -42,11 +38,11 @@ export function OrderTable({ rows, filtered, onClear, onEdit, onDelete }: OrderT
                 <td className="order-customer"><span className="product-name">{order.customerName}</span>
                   <span className="product-sku">{order.customerId}</span>
                 </td>
-                <td>{date.format(order.placedAt)}</td>
+                <td>{formatOrderDate(order.placedAt)}</td>
                 <td className="numeric price-cell">{formatInr(total)}
                   {discount > 0 && <span className="product-sku">{formatInr(discount)} discount</span>}
                 </td>
-                <td><span className={`stock-badge ${statusTone[order.status]}`}>{order.status}</span></td>
+                <td><OrderStatusBadge status={order.status} /></td>
                 <td className="action-cell"><div className="row-actions">
                   <button className="icon-button row-button" type="button" aria-label={`Edit ${order.number}`}
                     onClick={() => onEdit(order)}><Pencil size={15} aria-hidden="true" /></button>

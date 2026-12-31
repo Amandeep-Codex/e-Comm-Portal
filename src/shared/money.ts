@@ -2,9 +2,10 @@ const inr = new Intl.NumberFormat('en-IN', {
   style: 'currency', currency: 'INR', minimumFractionDigits: 0, maximumFractionDigits: 2,
 })
 
-export function formatInr(paise: number) {
-  const cents = paise % 100
-  const rupees = (paise - cents) / 100
+export function formatInr(paise: number | bigint) {
+  const amount = BigInt(paise)
+  const cents = amount % 100n
+  const rupees = amount / 100n
   const fraction = String(cents).padStart(2, '0').replace(/0$/, '')
   return cents ? `${inr.format(rupees)}.${fraction}` : inr.format(rupees)
 }
